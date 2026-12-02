@@ -199,3 +199,7 @@ open decisions close. Evidence: [`TASK-A7-OBJECT-CALLER-CURRENT-PROCESS.md`](./T
 3. ~~Re-estimate.~~ Done 2026-10-26: 96 hours in ClickUp, was 40. The widened scope adds the
    execution record, the implicit edges, the read switch with its shadow, and the registry-driven
    dispatch in both loops.
+
+### Gap from B4d (2026-11-30)
+
+A child run (Agent Caller, Library) seeds in the worker, in `prepareChildFlowRunActivity`. That seed does not inject Object Caller template text and does not run `clearObjects`, because the run owner's objects live in back. `run_seeds.payload.objectOwner` is written, but nothing reads it. A `nodesBox` in a child flow can therefore start from the canvas text, where the legacy loop starts from the object. The fix belongs here: a back `/worker/...` endpoint that reuses `loadRunOwnerObjects`, `clearObjects` and `injectObjectTemplateText` for the child seed. B4d's review rated it risk 5, about 6 to 10 hours.

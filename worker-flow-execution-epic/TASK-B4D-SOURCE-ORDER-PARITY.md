@@ -214,9 +214,9 @@ like an API run's, so that the order does not depend on which engine ran the flo
 
 ## Production reach
 
-`b4d-q1-multi-source-targets.sql` (read-only, one statement, counts only) counts live flows with a
+`b4d-q1-multi-source-targets.sql` (read-only script, counts only) counts live flows with a
 Data Output fed by two or more sources on `input`, and how many of those flows ran that Data Output
-in the last 30 days. `order_differs` compares, per source, the first edge of the flow where the node
+in the last 7 days (30 days before v5). `order_differs` compares, per source, the first edge of the flow where the node
 is a source (the legacy rule) with the first edge into this target from the node (the worker's read).
 Both positions come from `ctid`, the physical row order that the unordered reads return today, so
 the column is an approximation.
@@ -233,7 +233,22 @@ the column is an approximation.
 | ... where the orders differ | 3: all A14-R4 copies (F2, S5, X1) |
 | ... of those, with no `varInputNode` | 1 (X1) |
 
-Production is not measured. The user runs the query in DBeaver before B4d ships and again before
+**Production, 2026-12-01** (v5: run window 7 days instead of 30, script with a read-only transaction,
+a 5-minute timeout and nested loops off; finished fast, RDS CPU flat at about 3%). Two earlier runs
+without those guards ran 22 minutes and 1 hour CPU-bound with no result, on a nested-loop plan.
+
+| Measure | Production |
+|---|---|
+| Flows with a multi-source Data Output | 244 (257 Data Output nodes, up to 15 sources on one) |
+| ... where the legacy and workflow orders differ | 46 |
+| ... of those, with no `varInputNode` (never prefilled) | 6 |
+| Flows whose multi-source Data Output ran in the last 7 days | 6 |
+| ... where the orders differ | 1 |
+| ... of those, with no `varInputNode` | 0 |
+
+Reading: 46 of 244 flows (19%) would change their reply order on the workflow path without B4d. In the
+last 7 days only 1 such flow ran, and it has a variable input, so its seed is always prefilled; no flow
+that ran in the window depends on the unprefilled-seed gap (B4d-D1). Run the query again before
 `engine_in_workflow` goes on.
 
 ## Test list (must pass)
@@ -254,6 +269,48 @@ Production is not measured. The user runs the query in DBeaver before B4d ships 
 7. Dev: X1, the F2 class and the discriminating fixture, each with `engine_in_workflow` off and on:
    identical `textData` and, for F2, an identical assistant entry.
 8. Production: `b4d-q1-multi-source-targets.sql` before the deploy, to size the reach.
+
+## Code review round (2026-11-30)
+
+A code review of back PR #2149 and worker PR #191 found the gaps below. By the user's decision, the fixes ship on this card, not on a new one.
+
+**Fixed:**
+
+1. **One run-start reset for every seed (B1, B2, W5).** The run-start map of `apiV2` moves into `node-output-reset.ts` as `resetNodeForRunStart`, next to `stripNodeErrorState`. The map covers the Data Output, `clearOnExecution` on library, Flux Box, generator, API Caller and MCP nodes, the condition loop counter, and the seed output clear. `apiV2`, the batch and schedule seed, and the worker child seed all call it. Before this change, a batch seed kept last run's library result, which a dead branch then projected into the reply.
+2. **Objects in the batch and schedule seed.** `persistWorkflowSeed` injects Object Caller template text and runs `clearObjects` before the prefill, as the legacy batch run does. Batch and schedule have no session, so the `default` session applies.
+3. **Variable inputs and Small Memory (B4).** A variable input registers its text in a Small Memory only when its own `default` publish runs. Before, every `default` publish, the settle pass included, registered the saved text of every variable input, also inputs the run did not pass. **This changes the legacy loop in production**, accepted by the user.
+4. **Per-field order in the worker (W1).** The worker kept one position per source across all of a node's arrays. It now merges the order of each array, and read order breaks ties.
+5. **Legacy entry ids (W3).** An entry id without a handle suffix now matches its handle-suffixed source (`scripting`, `libraryNode`, `fluxBox`, `nodesBox`).
+
+**Rejected:**
+
+- **Hydrate the API reply from the prefilled seed (B3).** With no Data Output row and no final re-projection, the reply would be the prefill text of a Data Output that never ran (`"\n"`), not `''`. The base test "is skipped without a flow-global-starter edge" pins `''`.
+- **Starter blank line (B5).** The legacy loop gives the same result.
+- **A canonical `ORDER BY` on the edge reads (W2).** B4d-D2 keeps parity. The PR text no longer says that the order holds "whatever order the edge rows come back in": it holds on a prefilled seed only (B4d-D1).
+
+**Recorded, not fixed:**
+
+- **Objects in child runs (W6).** The child seed does not inject or clear Object Caller objects, because only back owns that data. This is now a known gap of A7 (`TASK-A7-OBJECT-CALLER.md`).
+- **Frozen-test nits (B7, B8, W7, W8).** Recorded on the plan. The tests stay frozen.
+- **Version read.** `apiV2` loads the flow by `versionId`, while `persistWorkflowSeed` and the worker's `loadFlowGraph` load the draft. This difference predates B4d.
+
+Every new test failed with its fix removed: back `node-output-reset.run-start.spec.ts`, `small-memory-api-input.spec.ts`, `workflow-seed-run-start-reset.spec.ts`; worker `seed-source-order.spec.ts`.
+
+## Dev parity (2026-11-30)
+
+Test list item 7. Back `develop` `cce9e598f` and worker `develop` `a4244b0` were each the only deployment serving. `engine_in_workflow` was off for 38 seconds and was restored to `true`; no other flag changed. Each "on" run has one `run_seeds` row and each "off" run has none, which shows which engine ran.
+
+| Fixture | Off run | On run | Data Output order, off | On | Result |
+|---|---|---|---|---|---|
+| X1 (`8bb4cc93`) | `cf8e950a` | `17fc81f4` | first, second | first, second | match (A14-R4 "on" gave second, first) |
+| F2 class (`5718ed7d`) | `e1731dda` | `60d9682e` | gen `0.0887`, gen `1750`, memory | same | match; same assistant entry structure |
+| Discriminating graph (`dd547de2`) | `4bd720f3` | `fff87e5e` | A, B, C | A, B, C | match; both engines completed S, B, A, C |
+| Agent Caller child (`ab69ac50`, parent `dfa28360`) | `ecb1c8cb` | `e5f5cd02` | first, second | first, second | match; stored array was second, first |
+
+Limits:
+
+- The discriminating graph's stored array was already A, B, C, so it does not tell the legacy order from the stored order. The Agent Caller child does.
+- Not covered: a batch file, because creating one needs a login token, and a schedule.
 
 ## Estimate
 

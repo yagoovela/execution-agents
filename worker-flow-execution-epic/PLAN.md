@@ -123,6 +123,12 @@ No workflow runs jest in `back`. A scoped local run is the only gate — prefer 
 early return so a skipped case is visible. Check `free -m` first and scope jest to the changed
 files with `--maxWorkers=1`.
 
+`nest build` does not type-check spec files either. **Occurred 2026-11-26:** A7 added
+`SessionStateService` as the 15th `WorkerController` constructor parameter, and an earlier change had
+added `FluxService`, without updating the specs that build the controller. Four spec files stopped
+compiling (TS2554), and their 81 tests stopped running without any signal. Fixed on the union branch
+(back `611a303f5`). When you change a constructor, run the specs that build that class.
+
 ### 3.6 A new integration provider ships worker-routed from the start
 
 **Added 2026-09-21.** A worker adapter and a `MIGRATED_INTEGRATION_PROVIDERS` entry are part of a
@@ -143,6 +149,49 @@ meant to stop from arriving inline.
 
 Cross-referenced from `TASK-A2`'s Out clause and from §9's QuickBooks entry, so both places that
 name an integration's provider work point back here instead of restating it.
+
+### 3.7 The union branch and its release
+Wave 5 tasks are integrated on `refactor/868m0vm9n`, in `back` and `worker`, and reach `main` together
+through one release PR per repo. Each task still works on its own `feat/<clickup-id>` branch (§3.1);
+the union branch only collects them.
+
+**Why the union branch needs its own sync.** The worker keeps a byte copy of part of the back engine
+(`worker/src/ported/back/`, D1). Each task branch syncs that copy from the back of its own branch, so a
+task's copy knows only its own changes. When several tasks merge into the union branch, the back is
+merged line by line, but the copy takes one task's version per file. The copy then differs from the
+union back, and the drift spec (`ported-from.spec.ts`) fails. Found on 2026-11-26: four files had
+drifted after B5, A7, A14 and a B4c commit (see R6).
+
+**When a task changes a ported back file (task branch).**
+1. Run `WORKER_REPO_PATH=<worker checkout> pnpm sync:ported-engine` from the task's `back` checkout,
+   and commit the copy in the task's `worker` branch, in the same task.
+2. Never edit a file under `worker/src/ported/back/` by hand. Change the back file and sync.
+
+**After every merge into the union branch.**
+1. Merge the task branch into `refactor/868m0vm9n` in each repo it touches. Never merge `develop`,
+   `staging` or the legacy `master` into it (CLAUDE.md, "Never open or merge a PR into `main` whose
+   head carries content merged directly from dev or staging").
+2. Re-sync the worker copy from the union back:
+   `WORKER_REPO_PATH=<union worker checkout> pnpm sync:ported-engine`, run from the union `back`
+   checkout, and commit it as `chore(868m0vm9n): sync the ported engine from the integrated back`.
+3. Before you push the sync, read its diff: when a registry entry changes class (for example from
+   `back` to `worker`), check that the worker has the module and that `processFlow` handles the type.
+4. Run, scoped, in the worker: `src/ported` (drift), `process-flow.replay.spec.ts` (every history)
+   and the `process-flow*` specs the merge touched.
+5. Run, scoped, in the back: the specs of every file the merge touched. The back has no CI test run
+   (§3.5), and `nest build` does not type-check spec files, so a spec that stops compiling goes
+   unnoticed. When a merge changes a constructor, run the specs that build that class: for
+   `WorkerController`, `npx jest src/temporal/worker.controller`.
+6. Check the result for lost changes: every file changed by one side only equals that side's version,
+   and no line that either side added is missing, unless you rewrote it on purpose to fit the other
+   side; say so in the merge commit.
+
+**Before the release PR to `main`.**
+1. The worker drift spec passes on the union branch.
+2. `scripts/check-no-dev-in-prod-pr.sh <repo-dir> refactor/868m0vm9n` passes in each repo.
+3. The back specs of every file the release changes compile and pass, scoped, with `--maxWorkers=1`.
+4. The documentation draft PRs that describe the release's behaviour are listed in the release PR and
+   merge on the same day (for A14: docs #71 and Workflow #132).
 
 ## 4. Task index
 
@@ -310,7 +359,7 @@ Read as seven rules:
 | R3 | **Loop identity.** `(execId, nodeId)` names a node in a run, not one execution; a loop produces multiple rows and `fetchNodeRow` takes `rows[0]` with no `ORDER BY` (§8.4). | high | B1 lands before B3 makes that pair the transport. |
 | R4 | **Latency regression.** Every migrated node today is a blocking round trip (§9.2.2), so the A track alone makes flows slower. | high | Accept and measure. State it in each A-task PR. B4/B5 is what pays it back — do not let the A track ship without the B track funded. |
 | R5 | **Ordering loss for `nodesBox`.** The engine serialises object access through one in-memory array today; parallel activities do not. | high | A7 ships an advisory lock (settled 2026-10-23) and object-access edges in the scheduler, and is gated behind B1. Note: the lost update already exists across runs of one flow today, not only across parallel branches. |
-| R6 | **Drift between the repos.** Two pure modules copied instead of shared (§7.6). | medium | B2 decides explicitly and records the decision; if copy-port wins, a `PORTED_FROM.md` with the source SHA and a drift test, as the integration migration did. |
+| R6 | **Drift between the repos.** Two pure modules copied instead of shared (§7.6). | medium | B2 decides explicitly and records the decision; if copy-port wins, a `PORTED_FROM.md` with the source SHA and a drift test, as the integration migration did. **Occurred 2026-11-26 on the union branch:** the worker copy of `node-dispatch-registry.ts`, `node-dispatch-registry.types.ts`, `node-referenceable-fields.ts` and `substitution-schema-delta.ts` drifted, because B5 and A7 never synced their back changes into their own worker branches, the merges took one task's copy each, and a B4c commit edited a copied file by hand. Re-synced on the union branch (worker `2d7585c`); §3.7 now requires a sync after every merge. |
 | R7 | **The stale skill teaches the wrong thing.** `.claude/skills/node-worker-migration/SKILL.md` still describes a 10-type enum and knows nothing of the gates or prefetch. | medium | D2, early — an agent following it today produces wrong work. |
 | R16 | **Unauthenticated run creation.** `/flux/api-v2-webhook` is `@Public()` and its `where` matches any flow, public or private, so a flow id is enough to execute it and charge its owner. No rate limiting exists anywhere. | critical, **live** | S7 part 1, immediately; S7 part 2 before B5. |
 | R17 | **Scheduled work multiplies with replicas.** Fourteen crons with no leader election, and user schedules held in an in-process registry, so each replica fires its own copy. | high | S8, before a second backend replica. |

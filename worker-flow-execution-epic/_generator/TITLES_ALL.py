@@ -19,6 +19,8 @@ TITLES.update({
  'A9C': ('A worker that stops mid-activity does not fail the run', 'Um worker que para no meio de uma activity não derruba o run'),
  'B4C': ('Placeholder substitution on the workflow path', 'Substituição de placeholders no caminho do workflow'),
  'B4D': ('Source order parity on the workflow path', 'Paridade da ordem das fontes no caminho do workflow'),
+ 'B4E': ("Delete every run seed after its run's retention", 'Apagar todo seed de run depois da retenção da run'),
+ 'B4F': ('Keep each run to exactly one run seed', 'Manter cada run com exatamente um seed'),
  'B4B': ('Keep node data out of Temporal history (slim run seed)', 'Tirar os dados dos nós do histórico do Temporal (seed enxuto)'),
  'A14B': ('Store Small Memory entries as rows', 'Guardar as entradas da Small Memory como linhas'),
  'S4B': ('One chain budget across back replicas', 'Um orçamento de cadeia entre as réplicas do back'),
@@ -62,4 +64,6 @@ LOCAL_DECISIONS = {
 
 # A task that has a page but no spec file, and why.
 NO_SPEC = {
+ 'B4E': 'Workflow has no spec file: B4e was absorbed by B4b on 2026-11-27, and its STATUS.md row and DELIVERY-PLAN.md row are its record',
+ 'B4F': 'Workflow has no spec file: the STATUS.md row and the DELIVERY-PLAN.md row are its record',
 }
