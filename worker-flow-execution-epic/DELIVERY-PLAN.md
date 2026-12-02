@@ -200,6 +200,11 @@ production moves to Wave 5, after A11, A13 and A9b (added 2026-11-12), and only 
 `processFlow` is deployed: the back starts that workflow as soon as the flag is on, and a worker
 without it leaves every eligible run waiting.
 
+**Precondition added 2026-12-01: 1gahkf3cdqc.** Do not turn `engine_in_workflow` on in production before
+1gahkf3cdqc ships. With the flag on, every Flow Caller and Library child runs as a B6 child workflow, which
+writes no `flows_logs` row, is missing from its parent's cost, and has no `subRun` in the parent's run log.
+Billing stays correct; the run history and cost shown do not. Batch rows reach that path without the flag.
+
 **Observable after.** Nothing, to a user. That is the success criterion.
 
 **The wave closes on 2026-10-26 (2026-10-23).** It closes with the production deploy of B4, with
@@ -242,6 +247,8 @@ thrown error charges no tokens (D22). Users can cancel runs today through the ex
 | `S8c` | **Added 2026-11-17, revised the same day.** The schedule reconcile runs once per back task: the database seed stops booting the whole `AppModule`, so it no longer runs the boot hooks, crons and queue consumers a second time. Found by S8b's production check; harmless today; coordinates with `A9b` on `dev.sh` |
 | `B4c` | **Added 2026-11-24, urgent.** Replace `{{...}}` placeholders on the workflow path as the legacy loop does. Since B7 (2026-11-03) every batch row in production runs on `processFlow` and sends a placeholder as literal text; API runs and schedules follow when their flags go on. Blocks the B4 flag, `temporal_schedules` and B4b-D1 |
 | `B4d` | **Added 2026-11-26.** Give a Data Output with several sources the legacy loop's source order on every workflow entry point (first appearance in the edge list), and apply the run-start reset to batch rows and schedules. Found by the A14-R4 dev parity run. Blocks the B4 flag and `temporal_schedules` |
+| `B4e` | **Added 2026-11-27, absorbed by B4b the same day** (`run_seeds.closed_at`). Delete every run seed after its run's retention: the purge reads the close from `space_run_logs`, `flows_logs` or the parent run, and deletes a seed with no close marker 7 days after it was created. Ships with B4b on the release branch |
+| `B4f` | **Added 2026-11-27.** Keep each run to exactly one `run_seeds` row: both seed writers return the existing seed, then a unique index on `run_id` |
 | `B4b` | **Added 2026-11-24.** Keep node data out of Temporal history (slim run seed), so a flow whose node data passes Temporal's 2 MB payload limit runs on the workflow engine; seed rows outlive their run, and `run_seeds` gets a retention. Ships after B6 and B5 reach `main`; blocks the B4 flag, the removal of A14's seed-size guard and Wave 6. Seed pruning (B4b-D1) waits for B4c |
 | `A14b` | **Added 2026-11-24.** Store a non-chat Small Memory's entries as rows, as chat memory already does: a write appends only the new entries and a reader reads only the rows it needs. An architecture change in back, front, worker and MCP, after A14 |
 | — | **The back may autoscale above one task**, after E3b, S8b, S10 and S11 (and S4b when its condition holds). S11 records the ceiling |
@@ -324,6 +331,10 @@ their nodes.
 evidence shows is no longer reached. **Entry gate and per-flag conditions:** C2 section 3 lists
 every flag the epic created, the production check that allows its removal, and the code that goes
 with it. A flag without a recorded check stays.
+
+**Precondition (added 2026-12-01).** 1gahkf3cdqc ships first. Removing the back path makes every
+child flow run as a worker child workflow, and until that card ships such a run has no run history row,
+is missing from its parent's cost and has no `subRun` in the parent's run log.
 
 **Exit gate.** `addConnectToNodes` has no callers on the run path. No migration flag from this epic
 remains. The back's run loop is deleted. The end-state test — "no executable node type runs in the

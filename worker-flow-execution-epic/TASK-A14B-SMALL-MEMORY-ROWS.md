@@ -2,7 +2,7 @@
 
 ClickUp: [1gahkf3byq8](https://app.clickup.com/t/1gahkf3byq8). **Drafted 2026-11-24** from the A14 edge-case investigation
 (`TASK-A14-SMALL-MEMORY-AND-CHAT-STATE.md`, "Edge-case investigation (2026-11-24)", A14-D12 and
-A14-D15). Status: specified, approved by the user on 2026-11-24. This is an architecture change, not a
+A14-D15). Status: `review` in `STATUS.md` (the only record of state): code complete, in the Wave 5 release PRs (worker #182, back #2139, front #2319, MCP #36), not deployed. Specified and approved by the user on 2026-11-24. This is an architecture change, not a
 refactor step: it changes how a node stores data, in back, front, worker and MCP.
 
 **Depends on:** A14 (on `main`), and the production measurement in

@@ -2,7 +2,7 @@
 
 ClickUp: [1gahkf3byq7](https://app.clickup.com/t/1gahkf3byq7). **Drafted 2026-11-24** from the A14 edge-case investigation
 (`TASK-A14-SMALL-MEMORY-AND-CHAT-STATE.md`, "Edge-case investigation (2026-11-24)" and A14-D12).
-Status: specified, approved by the user on 2026-11-24.
+Status: `review` in `STATUS.md` (the only record of state): code complete, in the Wave 5 release PRs (worker #182, back #2139), not deployed. Specified and approved by the user on 2026-11-24.
 
 **Depends on:** B4 (on `main`). Ships after B6 and B5 reach `main`, because both rewrite the same
 `processFlow` call sites and add history-heavy array and child-flow payloads.

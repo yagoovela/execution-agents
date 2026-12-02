@@ -961,8 +961,7 @@ worker both format stamps in UTC.
 
 **R2 local end-to-end (2026-11-23).** Back `0a9d8c4f` and worker `287b3e5` from the worktrees,
 `TZ=UTC`, a local Temporal dev server, each flow through `POST /flux/api-v2` with
-`engine_in_workflow` off and on; `mathFunction` producers, no LLM, no delivery. Evidence in the job's
-`tmp/a14-r2/out/`.
+`engine_in_workflow` off and on; `mathFunction` producers, no LLM, no delivery. Evidence: run outputs, kept outside this repository.
 
 | Check | Result |
 |---|---|
