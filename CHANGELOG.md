@@ -6,6 +6,13 @@ renders this file, and each task page shows the latest entry that changed it.
 
 The log starts with PR #40. Earlier history is in `git log`.
 
+## 2026-12-03 · [#64](https://github.com/yagoovela/execution-agents/pull/64) · Publish the B6 legacy-loop hotfix as shipped
+- Title (PT): Publicar o hotfix do loop legado da B6 como entregue
+- Tasks: B6
+- Pages: `timeline/task-B6.html`
+- Commits:
+  - e17b312 docs(868m0vm9n): publish the B6 legacy-loop hotfix as shipped
+
 ## 2026-12-03 · [#63](https://github.com/yagoovela/execution-agents/pull/63) · Publish the Wave 5 release as shipped
 - Title (PT): Publicar o release da Onda 5 como entregue
 - Tasks: A7, A14, B5, B6, B4C, B4D, B4F, B4B, A14B
