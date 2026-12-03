@@ -6,6 +6,13 @@ renders this file, and each task page shows the latest entry that changed it.
 
 The log starts with PR #40. Earlier history is in `git log`.
 
+## 2026-12-03 · [#63](https://github.com/yagoovela/execution-agents/pull/63) · Publish the Wave 5 release as shipped
+- Title (PT): Publicar o release da Onda 5 como entregue
+- Tasks: A7, A14, B5, B6, B4C, B4D, B4F, B4B, A14B
+- Pages: `progresso-refatoracao.html`, `status-tarefas.html`, `timeline/index.html`, `timeline/task-A14.html`, `timeline/task-A14B.html`, `timeline/task-A7.html`, `timeline/task-B4B.html`, `timeline/task-B4C.html`, `timeline/task-B4D.html`, `timeline/task-B4F.html`, `timeline/task-B5.html`, `timeline/task-B6.html`
+- Commits:
+  - 267ae41 docs(868m0vm9n): publish the Wave 5 release as shipped
+
 ## 2026-12-02 · [#62](https://github.com/yagoovela/execution-agents/pull/62) · Publish the Wave 5 release status, B4e and B4f
 - Title (PT): Publicar o status do release da Onda 5, a B4e e a B4f
 - Tasks: A7, A14, B6, B4C, B4D, B4E, B4F, B4B, A14B
@@ -24,7 +31,7 @@ The log starts with PR #40. Earlier history is in `git log`.
 ## 2026-11-26 · [#60](https://github.com/yagoovela/execution-agents/pull/60) · Publish the A14 dev results and the production sizes
 - Title (PT): Publicar os resultados da A14 em dev e os tamanhos de produção
 - Tasks: A14, B4C, B4B, A14B
-- Pages: none
+- Pages: `none`
 - No page change: A14: dev results and production sizes are in the spec only; the page is rebuilt when A14 ships
 - No page change: A14B: production sizes and the query prerequisite are in the spec only
 - No page change: B4B: production seed sizes are in the spec only
