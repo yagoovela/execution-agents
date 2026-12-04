@@ -6,6 +6,13 @@ renders this file, and each task page shows the latest entry that changed it.
 
 The log starts with PR #40. Earlier history is in `git log`.
 
+## 2026-12-04 · [#65](https://github.com/yagoovela/execution-agents/pull/65) · Record the Wave 5 cards as Closed and add the follow-ups
+- Title (PT): Registrar os cards da Onda 5 como Closed e incluir as continuações
+- Tasks: S4B, A7, A14, B5, B6, B4C, B4D, B4E, B4F, B4B, A14B
+- Pages: `progresso-refatoracao.html`, `status-tarefas.html`, `timeline/index.html`, `timeline/task-A14.html`, `timeline/task-A14B.html`, `timeline/task-A7.html`, `timeline/task-B4B.html`, `timeline/task-B4C.html`, `timeline/task-B4D.html`, `timeline/task-B4E.html`, `timeline/task-B4F.html`, `timeline/task-B5.html`, `timeline/task-B6.html`, `timeline/task-S4B.html`
+- Commits:
+  - 34cf213 docs(868m0vm9n): record the Wave 5 cards as Closed and add the follow-ups
+
 ## 2026-12-03 · [#64](https://github.com/yagoovela/execution-agents/pull/64) · Publish the B6 legacy-loop hotfix as shipped
 - Title (PT): Publicar o hotfix do loop legado da B6 como entregue
 - Tasks: B6
