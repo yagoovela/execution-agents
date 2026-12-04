@@ -2,8 +2,8 @@
 TITLE = ("Delete every run seed after its run's retention",
          'Apagar todo seed de run depois da retenção da run')
 
-GOAL = ('Dropped on 2026-11-27: <b>absorbed by B4b</b>, which adds <code>run_seeds.closed_at</code>, written when the run finishes, and purges from it.',
-        'Descartada em 27/11/2026: <b>absorvida pela B4b</b>, que cria <code>run_seeds.closed_at</code>, gravada quando a run termina, e faz o purge a partir dela.')
+GOAL = ('Shipped inside B4b on 2026-12-03: <b>absorbed by B4b</b> on 2026-11-27, which adds <code>run_seeds.closed_at</code>, written when the run finishes, and purges from it.',
+        'Entregue dentro da B4b em 03/12/2026: <b>absorvida pela B4b</b> em 27/11/2026, que cria <code>run_seeds.closed_at</code>, gravada quando a run termina, e faz o purge a partir dela.')
 
 GLANCE = [
  ('crit', ('Gap','Lacuna'), ('Seeds that are never deleted','Seeds que nunca são apagados'),
@@ -16,8 +16,8 @@ GLANCE = [
   ('Added on 2026-11-27 while planning B4d, absorbed the same day.',
    'Adicionada em 27/11/2026 durante o planejamento da B4d, absorvida no mesmo dia.')),
  ('ship', ('Shape','Formato'), ('No work of its own','Sem trabalho próprio'),
-  ('The card is dropped; B4b carries the work.',
-   'O card foi descartado; a B4b leva o trabalho.')),
+  ('The card has no work of its own; B4b carried it to production.',
+   'O card não tem trabalho próprio; a B4b o levou à produção.')),
 ]
 
 LEDE = (
@@ -61,7 +61,7 @@ VERIF = [
    'As regras são verificadas com o purge da B4b, no branch de release.')),
 ]
 
-DONE = ('Dropped: absorbed by B4b on 2026-11-27.',
-        'Descartada: absorvida pela B4b em 27/11/2026.')
+DONE = ('Shipped inside B4b on 2026-12-03 (absorbed on 2026-11-27).',
+        'Entregue dentro da B4b em 03/12/2026 (absorvida em 27/11/2026).')
 
 FILES = [('see B4b (run_seeds.closed_at and the seed purge)', False)]
