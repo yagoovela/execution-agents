@@ -44,14 +44,15 @@ GROUPS = [
     # The Wave 5 estimate in working days. DELIVERY-PLAN is the source (mirrored from Workflow);
     # the board chip and the timeline restate it. A new re-estimate adds a paragraph with its own
     # date: move the DELIVERY-PLAN patterns to it, or the old paragraph reports the drift.
+    # Since the wave closed on 2026-12-17 the board shows only the actual-vs-maximum chip, so it
+    # restates the maximum alone.
     ('wave 5 estimate, minimum days', [
         (r'Re-estimated on 2026-11-24\.\*\*[\s\S]*?estimate\s+moves from [\d.]+ / [\d.]+ / [\d.]+ to (\d+) / [\d.]+ / \d+', 'DELIVERY-PLAN.md'),
-        (r'<span class="num">Wave 5</span>[\s\S]{0,900}?pre-planning"><strong>(\d+)</strong>–<strong>\d+</strong>d', '../status-tarefas.html'),
         (r'Wave 5 — Turn on parallelism</span>[\s\S]*?<span class="u" data-en="min"[^>]*>min</span> <b>(\d+)</b>', '../timeline/index.html'),
     ]),
     ('wave 5 estimate, maximum days', [
         (r'Re-estimated on 2026-11-24\.\*\*[\s\S]*?estimate\s+moves from [\d.]+ / [\d.]+ / [\d.]+ to \d+ / [\d.]+ / (\d+)', 'DELIVERY-PLAN.md'),
-        (r'<span class="num">Wave 5</span>[\s\S]{0,900}?pre-planning"><strong>\d+</strong>–<strong>(\d+)</strong>d', '../status-tarefas.html'),
+        (r'<span class="num">Wave 5</span>[\s\S]{0,900}?Actual delivery vs\. estimate"><strong>\d+</strong>d / <strong>(\d+)</strong>d', '../status-tarefas.html'),
         (r'Wave 5 — Turn on parallelism</span>[\s\S]*?<span class="u" data-en="max"[^>]*>max</span> <b>(\d+)</b>', '../timeline/index.html'),
     ]),
     ('A14 calibrated average hours', [
