@@ -6,6 +6,14 @@ renders this file, and each task page shows the latest entry that changed it.
 
 The log starts with PR #40. Earlier history is in `git log`.
 
+## 2026-12-17 · [#68](https://github.com/yagoovela/execution-agents/pull/68) · Close Wave 5 and move its open follow-ups to Wave 6
+- Title (PT): Fechar a Onda 5 e passar as continuações abertas para a Onda 6
+- Tasks: none
+- Pages: `progresso-refatoracao.html`, `status-tarefas.html`, `timeline/index.html`
+- Commits:
+  - 9be9aa6 docs(868m0vm9n): close Wave 5 at 40 of 70 days and update the node coverage
+  - 9cecb86 docs(868m0vkmy): move the open Wave 5 follow-ups to Wave 6 and show the wave dates
+
 ## 2026-12-17 · [#67](https://github.com/yagoovela/execution-agents/pull/67) · Publish the Wave 5 follow-up deploys and the Wave 5 prerequisites
 - Title (PT): Publicar os deploys das continuações da Onda 5 e os pré-requisitos da Onda 5
 - Tasks: A6B
