@@ -6,6 +6,13 @@ renders this file, and each task page shows the latest entry that changed it.
 
 The log starts with PR #40. Earlier history is in `git log`.
 
+## 2026-12-17 · [#67](https://github.com/yagoovela/execution-agents/pull/67) · Publish the Wave 5 follow-up deploys and the Wave 5 prerequisites
+- Title (PT): Publicar os deploys das continuações da Onda 5 e os pré-requisitos da Onda 5
+- Tasks: A6B
+- Pages: `progresso-refatoracao.html`, `status-tarefas.html`, `timeline/index.html`, `timeline/task-A6B.html`
+- Commits:
+  - 2bd7064 docs(868m0vm9n): record the Wave 5 follow-up deploys and the Wave 5 prerequisites
+
 ## 2026-12-04 · [#66](https://github.com/yagoovela/execution-agents/pull/66) · Fix the Wave 5 timeline grid and show the follow-up cards
 - Title (PT): Corrigir a grade da Onda 5 na linha do tempo e mostrar os cards de continuação
 - Tasks: B4E
