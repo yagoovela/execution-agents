@@ -256,7 +256,7 @@ thrown error charges no tokens (D22). Users can cancel runs today through the ex
 | `B6` | Control flow and sub-flows as workflow constructs and child workflows; ships after B5 (D17), and proves that cancelling a parent stops its children — E2's clause, moved here because no child workflow exists before B6. It also owns D23 — propagating a cancel to `fluxBox`, `libraryNode` and `arrayNode` — since 2026-10-26 |
 | `B7` | CSV batches as durable workflows — the largest multiplier of every ceiling. The batch screen is out (2026-09-02) |
 | `E4` | User schedules move onto Temporal Schedules — **blocked until B4 ships**, because a Temporal Schedule can only trigger a workflow and no whole-flow workflow exists before B4. S8 shipped the duplication fix on Bull repeatables (D26); this adds pause, backfill, last-run state and durability independent of Redis |
-| — | **Wave 5 prerequisites (added 2026-12-15).** Stage the engine by company before any global switch: `engine_in_workflow_allowlist` (two internal companies first, then customer cohorts), the schedule reconcile limited to the schedules it owns, the sub-run read limit `sub_run_input_read_concurrency`, the 10 MB API Caller limit and loop run logs on the engine (D1). `engine_in_workflow` goes on for everyone only after the run-log rebuild (item 7, back #2214) is fixed and an engine run is under 1.5x the legacy time. Plan `.claude/plans/wave5-prereqs.md`; state and follow-ups in `STATUS.md` (rows `Wave 5 prereqs`, `Run log rebuild`, `Engine duration`, `Loop failure path`, `Worker health check`, `Infra check 2026-12-21`) |
+| — | **Wave 5 prerequisites (added 2026-12-15).** Stage the engine by company before any global switch: `engine_in_workflow_allowlist` (two internal companies first, then customer cohorts), the schedule reconcile limited to the schedules it owns, the sub-run read limit `sub_run_input_read_concurrency`, the 10 MB API Caller limit and loop run logs on the engine (D1). `engine_in_workflow` goes on for everyone only after the run-log rebuild (item 7, back #2214) is fixed and an engine run is under 1.5x the legacy time. Plan `.claude/plans/wave5-prereqs.md`; state and follow-ups in `STATUS.md` (rows `Wave 5 prereqs`, `Run log rebuild`, `Engine duration`, `Loop failure path`, `Worker health check`, `Infra check 2026-12-21`). The open follow-ups moved to Wave 6 on 2026-12-17 |
 
 **Order inside the wave (2026-10-23).** A11 → A13 → A9b → B4 flag on in production → A7 → B5 (A14 runs in parallel with A7 since 2026-11-23, before B5) →
 B6 and B7. A6b runs any time after A11, before B5 measures eligibility. S6b has no dependency and runs
@@ -319,6 +319,14 @@ workflow running.
 **Observable after.** Wide flows finish in the time of their slowest path rather than the sum of
 their nodes.
 
+**Closed on 2026-12-17.** The wave closes with the production deploy of the Wave 5 prerequisites,
+when ClickUp marks the epic card deployed on live. That is 40 working days from 2026-10-23, the
+ClickUp start date, counting the start day (38 from 2026-10-27, where the estimate counts from),
+inside the 27–70 day estimate. The main release shipped on 2026-12-03, 30 working days from
+2026-10-23. The follow-ups still open on that day (the run-log rebuild, the engine duration, the
+loop failure path, the worker health check and the QA fixes of the prerequisites) moved to Wave 6.
+Until they ship, the engine runs only for the companies in `engine_in_workflow_allowlist`.
+
 ---
 
 ## Wave 6 — Remove the old road
@@ -327,6 +335,14 @@ their nodes.
 |---|---|
 | `C1` | Finish it: the cross-node writes go once their last inline caller does |
 | `C2` | The legacy endpoint, the prefetch decision, every flag this epic created, and **the back's DAG loop itself** (named 2026-10-23) |
+| `1gahkf3dw8b` | **Moved from Wave 5 on 2026-12-17.** Run log rebuild: the full fix of item 7 of the Wave 5 prerequisites (back #2214, written run log only at the end of the run); the 2 s debounce stopgap (back #2213) is in production |
+| `1gahkf3dzwr` | **Added 2026-12-17.** Finish the run-log rebuild: flush on shutdown, cap the debounce wait, and alarm on "Run log not rebuilt" |
+| `1gahkf3dzwp` | **Added 2026-12-17.** Bring an engine run under 1.5x the legacy run time (about 1.8x in the dev QA of 2026-12-16) |
+| `1gahkf3dzwq` | **Added 2026-12-17.** Close the loop, the array and the failing body nodes with an error status when a loop body node fails |
+| `1gahkf3dzgt` | **Moved from Wave 5 on 2026-12-17.** Serve `/health` in the worker, then add the ECS container health check (plan Workflow #247, worker #227) |
+| `1gahkf3dzwt` | **Added 2026-12-17.** Small fixes from the QA of the Wave 5 prerequisites |
+
+**Gates the global flip (added 2026-12-17).** Wave 6 now also gates turning `engine_in_workflow` on for every company: the six cards above ship first. Until then the engine runs only for the companies in `engine_in_workflow_allowlist`.
 
 **This wave only removes (2026-10-23).** Every migration happens in Wave 5. Wave 6 deletes what the
 evidence shows is no longer reached. **Entry gate and per-flag conditions:** C2 section 3 lists
